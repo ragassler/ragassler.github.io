@@ -151,14 +151,13 @@ def project_html(p):
     return f"""
 <details class="project{' featured' if featured else ''}" id="{pid}" data-tags="{tag_slugs}">
   <summary>
-    {thumb}<span class="p-head">
+    <span class="p-year">{html.escape(str(p.get('year', '')))}</span>
+    <span class="p-proj">{thumb}<span class="p-head">
       <span class="p-title">{inline(p['title'])}</span>
       <span class="p-sub">{inline(p.get('summary', ''))}</span>
-    </span>
-    <span class="p-meta">
-      <span class="p-type">{html.escape(p.get('type', ''))}<span class="p-year">{html.escape(str(p.get('year', '')))}</span></span>
-      <ul class="tags">{tags}</ul>
-    </span>
+    </span></span>
+    <span class="p-type">{html.escape(p.get('type', ''))}</span>
+    <ul class="tags">{tags}</ul>
     <span class="chev" aria-hidden="true"></span>
   </summary>
   <div class="p-body">
@@ -168,6 +167,34 @@ def project_html(p):
     {f'<div class="links">{links}</div>' if links else ''}
   </div>
 </details>"""
+
+
+def record_chart(entries):
+    """The background as a record-period chart: one bar per entry on a year axis.
+
+    "2021 – 2025" runs from 2021 to the end of 2025; "2026 –" is ongoing and
+    runs to the end of the axis.
+    """
+    spans = []
+    for b in entries:
+        years = [int(y) for y in re.findall(r"\d{4}", b["when"])]
+        spans.append((years[0], years[-1] + 1 if len(years) > 1 else None))
+    if not spans:
+        return "", "", 1
+    lo = min(a for a, _ in spans)
+    hi = max([e for _, e in spans if e] + [a + 1 for a, _ in spans])
+    n = hi - lo
+    rows = []
+    for b, (a, e) in zip(entries, spans):
+        x0, x1 = (a - lo) / n * 100, ((e or hi) - lo) / n * 100
+        detail = f'<small>{inline(b["detail"])}</small>' if b.get("detail") else ""
+        rows.append(
+            f'<li class="rec-row{" open-end" if e is None else ""}" style="--a:{x0:.2f}%;--b:{x1:.2f}%">'
+            f'<span class="when">{html.escape(b["when"])}</span>'
+            f'<span class="what">{inline(b["what"])}{detail}</span>'
+            f'<span class="rec-track" aria-hidden="true"><i></i></span></li>')
+    axis = "".join(f'<span style="--x:{(y - lo) / n * 100:.2f}%">{y}</span>' for y in range(lo, hi + 1))
+    return "".join(rows), axis, n
 
 
 def page(site, projects):
@@ -189,6 +216,7 @@ def page(site, projects):
         for b in site.get("background", [])
     )
     skills = "".join(f"<li>{html.escape(s)}</li>" for s in site.get("skills", []))
+    record, axis, span = record_chart(site.get("background", []))
 
     contact = []
     if site.get("email"):
@@ -222,6 +250,9 @@ def page(site, projects):
         background=bg,
         skills=skills,
         contact=" <span aria-hidden='true'>·</span> ".join(contact),
+        record=record,
+        axis=axis,
+        span=span,
         hero=hero_html,
         tiles=tiles,
         chips=chip_html,
@@ -240,42 +271,58 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{name} · Portfolio">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
+<meta name="theme-color" content="#0d4f5a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600&family=Fira+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header class="hero wrap">
-  <div class="intro">
-    <p class="eyebrow">{role}</p>
-    <h1>{name}</h1>
-    <p class="headline">{headline}</p>
-    <div class="prose">{intro}</div>
-    <p class="contact">{contact}</p>
+<header class="station">
+  <div class="band">
+    <div class="wrap band-in">
+      <h1>{name}</h1>
+      <dl class="meta">
+        <div><dt>Studies</dt><dd>{role}</dd></div>
+        <div><dt>Contact</dt><dd>{contact}</dd></div>
+      </dl>
+    </div>
   </div>
-  {hero}
+  <div class="wrap opening">
+    <div class="intro">
+      <p class="headline">{headline}</p>
+      <div class="prose">{intro}</div>
+    </div>
+    {hero}
+  </div>
 </header>
 
-<section class="wrap tiles" aria-label="Highlights">{tiles}</section>
+<section class="wrap block" aria-labelledby="h-highlights">
+  <h2 class="block-h" id="h-highlights">Highlights</h2>
+  <div class="tiles">{tiles}</div>
+</section>
 
-<section class="wrap about" aria-label="Background">
+<section class="wrap block split" aria-label="Background and tools">
   <div>
-    <h2>Background</h2>
-    <ol class="timeline">{background}</ol>
+    <h2 class="block-h">Background</h2>
+    <div class="record" style="--n:{span}">
+      <ol class="rec-rows">{record}</ol>
+      <div class="rec-axis" aria-hidden="true"><div class="rec-scale">{axis}</div></div>
+    </div>
   </div>
   <div>
-    <h2>Tools</h2>
+    <h2 class="block-h">Tools</h2>
     <ul class="skills">{skills}</ul>
   </div>
 </section>
 
-<main class="wrap" id="work">
+<main class="wrap block" id="work">
   <div class="work-head">
-    <h2>Selected work</h2>
+    <h2 class="block-h">Selected work</h2>
     <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
   </div>
   <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
+  <div class="cols" aria-hidden="true"><span>Year</span><span>Project</span><span>Type</span><span>Topics</span></div>
   <div class="projects">
 {projects}
   </div>
