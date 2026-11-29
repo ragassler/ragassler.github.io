@@ -231,7 +231,7 @@ def page(site, projects):
 
 
 TEMPLATE = """<!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -242,24 +242,46 @@ TEMPLATE = """<!doctype html>
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>document.documentElement.classList.replace("no-js", "js")</script>
 </head>
 <body>
-<header class="hero wrap">
-  <div class="intro">
-    <p class="eyebrow">{role}</p>
+<header class="stage">
+  <canvas id="field" role="img" aria-label="A live wave simulation running in this page. Tap or drag on it to make waves."></canvas>
+  <div class="plate">
     <h1>{name}</h1>
+    <p class="role">{role}</p>
     <p class="headline">{headline}</p>
+  </div>
+  <div class="console" aria-label="Simulation controls">
+    <dl class="readout">
+      <div><dt>t</dt><dd data-r="t">0.00 s</dd></div>
+      <div><dt>grid</dt><dd data-r="grid">–</dd></div>
+      <div><dt>max |u|</dt><dd data-r="amp">0.000</dd></div>
+    </dl>
+    <div class="controls">
+      <button type="button" class="primary" data-act="dam">Break the dam</button>
+      <button type="button" data-act="run" aria-pressed="true">Pause</button>
+    </div>
+    <p class="how">Tap or drag on the water to make waves. A 2D wave equation, leapfrog in time, solved live in this page.</p>
+  </div>
+</header>
+
+<section class="wrap opening" aria-label="Introduction">
+  <div class="intro">
     <div class="prose">{intro}</div>
     <p class="contact">{contact}</p>
   </div>
   {hero}
-</header>
+</section>
 
-<section class="wrap tiles" aria-label="Highlights">{tiles}</section>
+<section class="wrap tiles-wrap" aria-labelledby="h-highlights">
+  <h2 id="h-highlights">Highlights</h2>
+  <div class="tiles">{tiles}</div>
+</section>
 
-<section class="wrap about" aria-label="Background">
+<section class="wrap about" aria-label="Background and tools">
   <div>
     <h2>Background</h2>
     <ol class="timeline">{background}</ol>
@@ -283,6 +305,7 @@ TEMPLATE = """<!doctype html>
 
 <footer class="wrap">{footer}</footer>
 <script src="assets/js/site.js"></script>
+<script src="assets/js/field.js"></script>
 </body>
 </html>
 """
