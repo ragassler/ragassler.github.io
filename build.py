@@ -151,15 +151,16 @@ def project_html(p):
     return f"""
 <details class="project{' featured' if featured else ''}" id="{pid}" data-tags="{tag_slugs}">
   <summary>
-    {thumb}<span class="p-head">
+    <span class="p-year">{html.escape(str(p.get('year', '')))}</span>
+    <span class="p-head">
       <span class="p-title">{inline(p['title'])}</span>
       <span class="p-sub">{inline(p.get('summary', ''))}</span>
+      <span class="p-meta">
+        <span class="p-type">{html.escape(p.get('type', ''))}</span>
+        <ul class="tags">{tags}</ul>
+      </span>
     </span>
-    <span class="p-meta">
-      <span class="p-type">{html.escape(p.get('type', ''))}<span class="p-year">{html.escape(str(p.get('year', '')))}</span></span>
-      <ul class="tags">{tags}</ul>
-    </span>
-    <span class="chev" aria-hidden="true"></span>
+    {thumb}<span class="chev" aria-hidden="true"></span>
   </summary>
   <div class="p-body">
     {media_block}
@@ -221,7 +222,7 @@ def page(site, projects):
         intro=markdown(site.get("intro", "")),
         background=bg,
         skills=skills,
-        contact=" <span aria-hidden='true'>·</span> ".join(contact),
+        contact="".join(f"<li>{c}</li>" for c in contact),
         hero=hero_html,
         tiles=tiles,
         chips=chip_html,
@@ -240,48 +241,56 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{name} · Portfolio">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
+<meta name="theme-color" content="#1f3bc4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,100,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header class="hero wrap">
-  <div class="intro">
-    <p class="eyebrow">{role}</p>
+<header class="poster">
+  <div class="plane">
     <h1>{name}</h1>
     <p class="headline">{headline}</p>
-    <div class="prose">{intro}</div>
-    <p class="contact">{contact}</p>
+    <p class="role">{role}</p>
   </div>
-  {hero}
+  <div class="poster-media">{hero}</div>
 </header>
 
-<section class="wrap tiles" aria-label="Highlights">{tiles}</section>
-
-<section class="wrap about" aria-label="Background">
-  <div>
-    <h2>Background</h2>
-    <ol class="timeline">{background}</ol>
-  </div>
-  <div>
-    <h2>Tools</h2>
-    <ul class="skills">{skills}</ul>
-  </div>
+<section class="row" aria-label="Introduction">
+  <ul class="label contact">{contact}</ul>
+  <div class="content prose lead">{intro}</div>
 </section>
 
-<main class="wrap" id="work">
-  <div class="work-head">
-    <h2>Selected work</h2>
-    <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+<section class="row" aria-labelledby="h-highlights">
+  <h2 class="label" id="h-highlights">Highlights</h2>
+  <div class="content tiles">{tiles}</div>
+</section>
+
+<section class="row" aria-labelledby="h-background">
+  <h2 class="label" id="h-background">Background</h2>
+  <ol class="content timeline">{background}</ol>
+</section>
+
+<section class="row" aria-labelledby="h-tools">
+  <h2 class="label" id="h-tools">Tools</h2>
+  <ul class="content skills">{skills}</ul>
+</section>
+
+<main class="row" id="work">
+  <div class="label">
+    <div class="sticky">
+      <h2>Selected work</h2>
+      <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+      <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
+    </div>
   </div>
-  <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
-  <div class="projects">
+  <div class="content projects">
 {projects}
   </div>
 </main>
 
-<footer class="wrap">{footer}</footer>
+<footer class="row foot"><p class="content">{footer}</p></footer>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
