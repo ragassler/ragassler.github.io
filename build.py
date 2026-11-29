@@ -115,9 +115,10 @@ def slug(s):
 # --------------------------------------------------------------------------
 # Rendering
 # --------------------------------------------------------------------------
-def media_html(m, cls=""):
+def media_html(m, cls="", label=""):
     src = m["src"]
-    cap = f"<figcaption>{inline(m['caption'])}</figcaption>" if m.get("caption") else ""
+    lab = f'<span class="fig-label">{label}</span> ' if label else ""
+    cap = f"<figcaption>{lab}{inline(m['caption'])}</figcaption>" if m.get("caption") else ""
     alt = html.escape(m.get("alt", m.get("caption", "")), quote=True)
     if src.endswith(".mp4"):
         poster = m.get("poster", src[:-4] + ".jpg")
@@ -128,7 +129,7 @@ def media_html(m, cls=""):
     return f'<figure class="{cls}"><div class="frame">{el}</div>{cap}</figure>'
 
 
-def project_html(p):
+def project_html(p, num=""):
     pid = p["id"]
     tags = "".join(f'<li data-tag="{slug(t)}">{html.escape(t)}</li>' for t in p.get("tags", []))
     tag_slugs = " ".join(slug(t) for t in p.get("tags", []))
@@ -136,10 +137,11 @@ def project_html(p):
     media_block = ""
     if media:
         cls = "media-grid one" if len(media) == 1 else "media-grid"
-        media_block = f'<div class="{cls}">' + "".join(media_html(m) for m in media) + "</div>"
+        media_block = f'<div class="{cls}">' + "".join(
+            media_html(m, label=f"({chr(97 + k)})" if len(media) > 1 else "") for k, m in enumerate(media)) + "</div>"
     links = "".join(
-        f'<a class="btn" href="{l["url"]}"{ext_attr(l["url"])}>{html.escape(l["label"])}'
-        f'<span aria-hidden="true">{" ↗" if l["url"].startswith("http") else " ↓"}</span></a>'
+        f'<li><a class="btn" href="{l["url"]}"{ext_attr(l["url"])}>{html.escape(l["label"])}'
+        f'<span aria-hidden="true">{" ↗" if l["url"].startswith("http") else " ↓"}</span></a></li>'
         for l in p.get("links", [])
     )
     note = f'<p class="note">{inline(p["note"])}</p>' if p.get("note") else ""
@@ -151,7 +153,7 @@ def project_html(p):
     return f"""
 <details class="project{' featured' if featured else ''}" id="{pid}" data-tags="{tag_slugs}">
   <summary>
-    {thumb}<span class="p-head">
+    <span class="p-num">{num}</span>{thumb}<span class="p-head">
       <span class="p-title">{inline(p['title'])}</span>
       <span class="p-sub">{inline(p.get('summary', ''))}</span>
     </span>
@@ -165,7 +167,7 @@ def project_html(p):
     {media_block}
     <div class="prose">{markdown(p['body'])}</div>
     {note}
-    {f'<div class="links">{links}</div>' if links else ''}
+    {f'<div class="links"><h4>Code and reports</h4><ol class="refs">{links}</ol></div>' if links else ''}
   </div>
 </details>"""
 
@@ -182,13 +184,12 @@ def page(site, projects):
     )
 
     bg = "".join(
-        f'<li><span class="when">{html.escape(b["when"])}</span>'
-        f'<span class="what">{inline(b["what"])}'
-        + (f'<small>{inline(b["detail"])}</small>' if b.get("detail") else "")
-        + "</span></li>"
+        f'<tr><td class="when">{html.escape(b["when"])}</td>'
+        f'<td class="what">{inline(b["what"])}</td>'
+        f'<td class="detail">{inline(b.get("detail", ""))}</td></tr>'
         for b in site.get("background", [])
     )
-    skills = "".join(f"<li>{html.escape(s)}</li>" for s in site.get("skills", []))
+    skills = "; ".join(html.escape(s) for s in site.get("skills", []))
 
     contact = []
     if site.get("email"):
@@ -200,18 +201,18 @@ def page(site, projects):
         contact.append(f'<a href="{site["cv"]}">CV (PDF) ↓</a>')
 
     hero = site["hero"]
-    hero_html = media_html(hero, "hero-media")
+    hero_html = media_html(hero, "hero-media", "Figure 1.")
     if hero.get("project"):
         hero_html = hero_html.replace(
-            "<figcaption>",
-            f'<figcaption><a class="jump" href="#{hero["project"]}">See project →</a> ', 1)
+            "</figcaption>",
+            f' <a class="jump" href="#{hero["project"]}">See project<span aria-hidden="true"> →</span></a></figcaption>', 1)
 
     tiles = "".join(
-        f'<a class="tile{" featured" if h.get("featured") else ""}" href="#{h["project"]}">{media_html(h)}</a>'
-        for h in site.get("highlights", [])
+        f'<a class="tile{" featured" if h.get("featured") else ""}" href="#{h["project"]}">{media_html(h, label=f"({chr(97 + k)})")}</a>'
+        for k, h in enumerate(site.get("highlights", []))
     )
 
-    project_list = "\n".join(project_html(p) for p in projects)
+    project_list = "\n".join(project_html(p, f"3.{k}") for k, p in enumerate(projects, 1))
     name = html.escape(site["name"])
     return TEMPLATE.format(
         name=name,
@@ -242,46 +243,56 @@ TEMPLATE = """<!doctype html>
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header class="hero wrap">
-  <div class="intro">
-    <p class="eyebrow">{role}</p>
-    <h1>{name}</h1>
-    <p class="headline">{headline}</p>
-    <div class="prose">{intro}</div>
-    <p class="contact">{contact}</p>
-  </div>
-  {hero}
+<article class="paper">
+<header class="front">
+  <p class="title">{headline}</p>
+  <h1>{name}<sup>1</sup></h1>
+  <p class="affil"><sup>1</sup>{role}</p>
+  <p class="corr"><span class="runin">Contact.</span> {contact}</p>
 </header>
 
-<section class="wrap tiles" aria-label="Highlights">{tiles}</section>
-
-<section class="wrap about" aria-label="Background">
-  <div>
-    <h2>Background</h2>
-    <ol class="timeline">{background}</ol>
-  </div>
-  <div>
-    <h2>Tools</h2>
-    <ul class="skills">{skills}</ul>
-  </div>
+<section class="abstract" aria-label="Introduction">
+  <h2 class="runin">Abstract</h2>
+  <div class="prose">{intro}</div>
 </section>
 
-<main class="wrap" id="work">
-  <div class="work-head">
-    <h2>Selected work</h2>
-    <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+<div class="fig-wide">{hero}</div>
+
+<section class="sec" aria-labelledby="h-highlights">
+  <h2 id="h-highlights"><span class="num">1</span>Highlights</h2>
+  <figure class="panels">
+    <div class="tiles">{tiles}</div>
+    <figcaption><span class="fig-label">Figure 2.</span> Results from the projects in Section 3. Each panel opens its project.</figcaption>
+  </figure>
+</section>
+
+<section class="sec" aria-labelledby="h-background">
+  <h2 id="h-background"><span class="num">2</span>Background</h2>
+  <div class="table-wrap">
+    <table class="booktabs">
+      <caption><span class="fig-label">Table 1.</span> Education and positions.</caption>
+      <thead><tr><th scope="col">Period</th><th scope="col">Position</th><th scope="col">Details</th></tr></thead>
+      <tbody>{background}</tbody>
+    </table>
   </div>
-  <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
+  <p class="keywords"><span class="runin">Tools.</span> {skills}</p>
+</section>
+
+<main class="sec" id="work">
+  <h2><span class="num">3</span>Selected work</h2>
+  <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+  <div class="filters" role="group" aria-label="Filter by topic"><span class="filters-label" aria-hidden="true">Show</span>{chips}</div>
   <div class="projects">
 {projects}
   </div>
 </main>
 
-<footer class="wrap">{footer}</footer>
+<footer class="foot"><p>{footer}</p></footer>
+</article>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
