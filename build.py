@@ -213,6 +213,10 @@ def page(site, projects):
 
     project_list = "\n".join(project_html(p) for p in projects)
     name = html.escape(site["name"])
+    # map frame: Swiss LV95 grid, one band segment per kilometre (east along the
+    # top, north down the side), starting at the Cleuson model domain
+    ticks_x = "".join(f"<li>{e}</li>" for e in range(2589, 2609))
+    ticks_y = "".join(f"<li>{n}</li>" for n in range(1112, 1032, -1))
     return TEMPLATE.format(
         name=name,
         description=html.escape(site.get("description", ""), quote=True),
@@ -221,7 +225,9 @@ def page(site, projects):
         intro=markdown(site.get("intro", "")),
         background=bg,
         skills=skills,
-        contact=" <span aria-hidden='true'>·</span> ".join(contact),
+        contact="".join(f"<li>{c}</li>" for c in contact),
+        ticks_x=ticks_x,
+        ticks_y=ticks_y,
         hero=hero_html,
         tiles=tiles,
         chips=chip_html,
@@ -240,48 +246,71 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{name} · Portfolio">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
+<meta name="theme-color" content="#eef0ec">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Signika:wght@300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header class="hero wrap">
-  <div class="intro">
-    <p class="eyebrow">{role}</p>
+<div class="sheet">
+<header class="margin-top">
+  <div class="sheet-title">
     <h1>{name}</h1>
-    <p class="headline">{headline}</p>
-    <div class="prose">{intro}</div>
-    <p class="contact">{contact}</p>
+    <p class="role">{role}</p>
   </div>
-  {hero}
+  <ul class="contact">{contact}</ul>
 </header>
 
-<section class="wrap tiles" aria-label="Highlights">{tiles}</section>
+<div class="map">
+  <ol class="km km-x" aria-hidden="true">{ticks_x}</ol>
+  <ol class="km km-y" aria-hidden="true">{ticks_y}</ol>
+  <div class="field">
+    <section class="hero" aria-label="Introduction">
+      <div class="intro">
+        <p class="headline">{headline}</p>
+        <div class="prose">{intro}</div>
+      </div>
+      {hero}
+    </section>
 
-<section class="wrap about" aria-label="Background">
-  <div>
-    <h2>Background</h2>
-    <ol class="timeline">{background}</ol>
-  </div>
-  <div>
-    <h2>Tools</h2>
-    <ul class="skills">{skills}</ul>
-  </div>
-</section>
+    <section class="insets" aria-labelledby="h-insets">
+      <h2 id="h-insets">Highlights</h2>
+      <div class="tiles">{tiles}</div>
+    </section>
 
-<main class="wrap" id="work">
-  <div class="work-head">
-    <h2>Selected work</h2>
-    <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
-  </div>
-  <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
-  <div class="projects">
+    <section class="about" aria-label="Background and tools">
+      <div class="route">
+        <h2>Background</h2>
+        <ol class="timeline">{background}</ol>
+      </div>
+      <div class="tools">
+        <h2>Tools</h2>
+        <ul class="skills">{skills}</ul>
+      </div>
+    </section>
+
+    <main id="work">
+      <div class="work-head">
+        <h2>Selected work</h2>
+        <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+      </div>
+      <div class="legend">
+        <p class="legend-title" id="legend-title">Legend · filter by topic</p>
+        <div class="filters" role="group" aria-labelledby="legend-title">{chips}</div>
+      </div>
+      <div class="projects">
 {projects}
+      </div>
+    </main>
   </div>
-</main>
+</div>
 
-<footer class="wrap">{footer}</footer>
+<footer class="margin-bottom">
+  <p>{footer}</p>
+  <p class="frame-note">Frame ticks: Swiss LV95 grid, one segment per kilometre, starting at the Cleuson model domain.</p>
+</footer>
+</div>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
