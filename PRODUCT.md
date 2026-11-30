@@ -14,15 +14,15 @@ web
 
 - Supervisors, research groups and hiring engineers in scientific computing / HPC
   who got Ramura's name from a CV, an application or a conversation and open the
-  site to judge, in a few minutes, what Ramura can actually do. *(inferred)*
+  site to judge, in a few minutes, what she can actually do. *(inferred)*
 - Mostly on a laptop at a desk; often a second look on a phone. *(inferred)*
 
 ## Product Purpose
 
-Ramura Gassler's portfolio: one page that shows Ramura's theses, research work and
+Ramura Gassler's portfolio: one page that shows her theses, research work and
 course projects in numerical PDE solvers and high-performance computing, with
 the real simulations, plots, reports and code behind them. Success: a visitor
-opens one or two projects, sees the results, and has a reason to get in touch.
+opens one or two projects, sees the results, and has a reason to contact her.
 
 ## Positioning
 
