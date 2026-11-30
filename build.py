@@ -218,7 +218,9 @@ def page(site, projects):
         name=name,
         description=html.escape(site.get("description", ""), quote=True),
         role=inline(site.get("role", "")),
-        headline=inline(site.get("headline", "")),
+        headline="".join(f'<span>{inline(x)}</span>' for x in
+                         re.split(r"(?<=\.)\s+", site.get("headline", "").strip()) if x),
+        tagline=inline(site.get("tagline", "")),
         intro=markdown(site.get("intro", "")),
         background=bg,
         skills=skills,
@@ -251,8 +253,9 @@ TEMPLATE = """<!doctype html>
 <header class="poster">
   <div class="plane">
     <h1>{name}</h1>
-    <p class="headline">{headline}</p>
     <p class="role">{role}</p>
+    <p class="headline">{headline}</p>
+    <p class="tagline">{tagline}</p>
   </div>
   <div class="poster-media">{hero}</div>
 </header>

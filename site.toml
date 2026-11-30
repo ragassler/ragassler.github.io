@@ -2,7 +2,8 @@
 
 name = "Ramura Gassler"
 role = "MSc Computational Science & Engineering · ETH Zurich"
-headline = "Scientific computing is finding the right trade-off between three worlds: the mathematics of the model, the cost of computing it, and physics you can rely on."
+headline = "Discretise. Parallelise. Verify."
+tagline = "Scientific computing is finding the right trade-off between the mathematics of the model, the cost of computing it, and physics you can rely on."
 description = "Portfolio of Ramura Gassler: high-performance scientific computing, finite-volume and finite-element methods, multi-GPU simulation."
 
 intro = """
