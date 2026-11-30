@@ -151,9 +151,14 @@ def project_html(p):
     return f"""
 <details class="project{' featured' if featured else ''}" id="{pid}" data-tags="{tag_slugs}">
   <summary>
-    {thumb}<span class="p-head">
+    <span class="p-year">{html.escape(str(p.get('year', '')))}</span>
+    <span class="p-head">
       <span class="p-title">{inline(p['title'])}</span>
       <span class="p-sub">{inline(p.get('summary', ''))}</span>
+      <span class="p-meta">
+        <span class="p-type">{html.escape(p.get('type', ''))}</span>
+        <ul class="tags">{tags}</ul>
+      </span>
     </span>
     <span class="p-meta">
       <span class="p-type">{html.escape(p.get('type', ''))}<span class="p-year">{html.escape(str(p.get('year', '')))}</span></span>
@@ -246,6 +251,7 @@ TEMPLATE = """<!doctype html>
 <meta property="og:title" content="{name} · Portfolio">
 <meta property="og:description" content="{description}">
 <meta property="og:image" content="assets/media/cleuson_2d_5m.jpg">
+<meta name="theme-color" content="#1f3bc4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -265,7 +271,7 @@ TEMPLATE = """<!doctype html>
     <p class="headline">{headline}</p>
     <div class="prose">{intro}</div>
   </div>
-  {hero}
+  <div class="poster-media">{hero}</div>
 </header>
 
 <section class="zone highlights" data-zone="B" aria-labelledby="h-highlights">
@@ -289,8 +295,7 @@ TEMPLATE = """<!doctype html>
     <h2>Selected work</h2>
     <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
   </div>
-  <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
-  <div class="projects">
+  <div class="content projects">
 {projects}
   </div>
 </main>

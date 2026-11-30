@@ -264,6 +264,7 @@ figcaption { font-size: 0.9rem; line-height: 1.45; color: var(--ink-2); margin-t
   padding: 10px 14px;
   min-height: 40px;
   cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
 }
 .chip:hover { background: var(--paper-2); }
 .chip.on { background: var(--red); border-color: var(--red); color: var(--on-red); position: relative; }
@@ -272,14 +273,14 @@ figcaption { font-size: 0.9rem; line-height: 1.45; color: var(--ink-2); margin-t
 .project { border-bottom: var(--hair) solid var(--ink); }
 .project[hidden] { display: none; }
 .project summary {
-  list-style: none;
-  cursor: pointer;
+  list-style: none; cursor: pointer;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) 26px;
   gap: 8px 28px;
   align-items: start;
   padding: 22px 0;
 }
+.project.featured summary { grid-template-columns: 5.5rem minmax(0, 1fr) 11rem 28px; }
 .project summary::-webkit-details-marker { display: none; }
 .p-head { display: block; }
 .p-title {
