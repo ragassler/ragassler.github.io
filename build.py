@@ -142,7 +142,7 @@ def project_html(p):
         f'<span aria-hidden="true">{" ↗" if l["url"].startswith("http") else " ↓"}</span></a>'
         for l in p.get("links", [])
     )
-    note = f'<p class="note"><span>{inline(p["note"])}</span></p>' if p.get("note") else ""
+    note = f'<p class="note">{inline(p["note"])}</p>' if p.get("note") else ""
     featured = p.get("featured", False)
     thumb = ""
     if featured:
@@ -160,11 +160,7 @@ def project_html(p):
         <ul class="tags">{tags}</ul>
       </span>
     </span>
-    <span class="p-meta">
-      <span class="p-type">{html.escape(p.get('type', ''))}<span class="p-year">{html.escape(str(p.get('year', '')))}</span></span>
-      <ul class="tags">{tags}</ul>
-    </span>
-    <span class="toggle" aria-hidden="true"></span>
+    {thumb}<span class="chev" aria-hidden="true"></span>
   </summary>
   <div class="p-body">
     {media_block}
@@ -195,26 +191,21 @@ def page(site, projects):
     )
     skills = "".join(f"<li>{html.escape(s)}</li>" for s in site.get("skills", []))
 
-    # title block: one cell per contact channel, each labelled like a drawing's title block
-    cells = []
+    contact = []
     if site.get("email"):
-        cells.append(("Email", f'<a href="mailto:{site["email"]}">{html.escape(site["email"])}</a>'))
+        contact.append(f'<a href="mailto:{site["email"]}">{html.escape(site["email"])}</a>')
     for key, label in (("github", "GitHub"), ("linkedin", "LinkedIn")):
         if site.get(key):
-            handle = site[key].rstrip("/").rsplit("/", 1)[-1]
-            cells.append((label, f'<a href="{site[key]}" target="_blank" rel="noopener">'
-                                 f'{html.escape(handle)}<span aria-hidden="true"> ↗</span></a>'))
+            contact.append(f'<a href="{site[key]}" target="_blank" rel="noopener">{label} ↗</a>')
     if site.get("cv"):
-        cells.append(("CV", f'<a href="{site["cv"]}">PDF<span aria-hidden="true"> ↓</span></a>'))
-    contact = "".join(f'<p class="tb-cell"><span class="tb-label">{label}</span>{value}</p>'
-                      for label, value in cells)
+        contact.append(f'<a href="{site["cv"]}">CV (PDF) ↓</a>')
 
     hero = site["hero"]
     hero_html = media_html(hero, "hero-media")
-    jump = (f'<a class="jump" href="#{hero["project"]}">See project<span aria-hidden="true"> →</span></a> '
-            if hero.get("project") else "")
-    hero_html = hero_html.replace(
-        "<figcaption>", f'<figcaption><span class="view">View A</span> {jump}', 1)
+    if hero.get("project"):
+        hero_html = hero_html.replace(
+            "<figcaption>",
+            f'<figcaption><a class="jump" href="#{hero["project"]}">See project →</a> ', 1)
 
     tiles = "".join(
         f'<a class="tile{" featured" if h.get("featured") else ""}" href="#{h["project"]}">{media_html(h)}</a>'
@@ -231,8 +222,7 @@ def page(site, projects):
         intro=markdown(site.get("intro", "")),
         background=bg,
         skills=skills,
-        contact=contact,
-        zones="".join(f"<li>{i}</li>" for i in range(1, 9)),
+        contact="".join(f"<li>{c}</li>" for c in contact),
         hero=hero_html,
         tiles=tiles,
         chips=chip_html,
@@ -254,54 +244,53 @@ TEMPLATE = """<!doctype html>
 <meta name="theme-color" content="#1f3bc4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,100,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<div class="sheet">
-<ol class="zones" aria-hidden="true">{zones}</ol>
-
-<header class="hero zone" data-zone="A">
-  <div class="intro">
-    <div class="titleblock">
-      <h1>{name}</h1>
-      <p class="tb-cell tb-role"><span class="tb-label">Studies</span>{role}</p>
-      {contact}
-    </div>
+<header class="poster">
+  <div class="plane">
+    <h1>{name}</h1>
     <p class="headline">{headline}</p>
-    <div class="prose">{intro}</div>
+    <p class="role">{role}</p>
   </div>
   <div class="poster-media">{hero}</div>
 </header>
 
-<section class="zone highlights" data-zone="B" aria-labelledby="h-highlights">
-  <h2 id="h-highlights">Highlights</h2>
-  <div class="tiles">{tiles}</div>
+<section class="row" aria-label="Introduction">
+  <ul class="label contact">{contact}</ul>
+  <div class="content prose lead">{intro}</div>
 </section>
 
-<section class="zone about" data-zone="C" aria-label="Background and tools">
-  <div>
-    <h2>Background</h2>
-    <ol class="timeline"><li class="th" aria-hidden="true"><span>Date</span><span>Description</span></li>{background}</ol>
-  </div>
-  <div>
-    <h2>Tools</h2>
-    <ul class="skills">{skills}</ul>
-  </div>
+<section class="row" aria-labelledby="h-highlights">
+  <h2 class="label" id="h-highlights">Highlights</h2>
+  <div class="content tiles">{tiles}</div>
 </section>
 
-<main class="zone" id="work" data-zone="D">
-  <div class="work-head">
-    <h2>Selected work</h2>
-    <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+<section class="row" aria-labelledby="h-background">
+  <h2 class="label" id="h-background">Background</h2>
+  <ol class="content timeline">{background}</ol>
+</section>
+
+<section class="row" aria-labelledby="h-tools">
+  <h2 class="label" id="h-tools">Tools</h2>
+  <ul class="content skills">{skills}</ul>
+</section>
+
+<main class="row" id="work">
+  <div class="label">
+    <div class="sticky">
+      <h2>Selected work</h2>
+      <p class="hint">Click a title to read the abstract or summary. Not sure where to begin? Try the two marked “Start here”.</p>
+      <div class="filters" role="group" aria-label="Filter by topic">{chips}</div>
+    </div>
   </div>
   <div class="content projects">
 {projects}
   </div>
 </main>
 
-<footer>{footer}</footer>
-</div>
+<footer class="row foot"><p class="content">{footer}</p></footer>
 <script src="assets/js/site.js"></script>
 </body>
 </html>
